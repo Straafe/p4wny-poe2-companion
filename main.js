@@ -60,6 +60,8 @@ const fs = require('fs');
 const path = require('path');
 
 const APP_VERSION = require('./package.json').version;
+// this is a modified fork: the tag is shown next to every title and version, and there is no update check
+const MOD_TAG = '[Ben Modified]';
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = {
   logPath: '',
@@ -94,7 +96,7 @@ function openBuild(url) {
   if (buildWin && !buildWin.isDestroyed()) { buildWin.loadURL(url); buildWin.show(); buildWin.focus(); return; }
   const b = settings.buildBounds || { width: 1100, height: 850 };
   buildWin = new BrowserWindow({
-    width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 420, minHeight: 320, title: 'Mobalytics — P4wny Companion',
+    width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 420, minHeight: 320, title: 'Mobalytics — P4wny Companion ' + MOD_TAG,
     backgroundColor: '#101014', autoHideMenuBar: false,
     // remote website: no preload, sandboxed, own persistent session (stays logged in if you log in)
     webPreferences: { partition: 'persist:mobalytics', sandbox: true, contextIsolation: true, nodeIntegration: false }
@@ -202,7 +204,7 @@ function openEconomy() {
   const b = settings.ecoBounds || { width: 1180, height: 780 };
   ecoWin = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
-    title: 'PoE2 Economy — P4wny Companion', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
+    title: 'PoE2 Economy — P4wny Companion ' + MOD_TAG, backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
@@ -234,7 +236,7 @@ function createWindow() {
     frame: false, transparent: true, resizable: true,
     alwaysOnTop: true, skipTaskbar: false, show: false,
     backgroundColor: '#00000000',
-    title: 'P4wny PoE2 Companion',
+    title: 'P4wny PoE2 Companion ' + MOD_TAG,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
@@ -297,7 +299,7 @@ function trayIcon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 function buildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('P4wny PoE2 Companion'); tray.on('click', toggleWindow); }
+  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip(`P4wny PoE2 Companion ${MOD_TAG} v${APP_VERSION}`); tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
     { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
@@ -428,32 +430,7 @@ async function ninjaGet(rel) {
 }
 
 // ── IPC ───────────────────────────────────────────────────────────────────
-// ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
-const REPO = 'P4wnyhof/p4wny-poe2-companion';
-let update = null;
-const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
-const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
-async function checkUpdate(manual) {
-  try {
-    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
-    if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
-    const d = await r.json();
-    const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
-    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
-    update = newer(info.version, APP_VERSION) ? info : null;
-    if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
-    if (tray && update) tray.setToolTip(`P4wny PoE2 Companion — update ${update.version} available`);
-    return { ok: true, update, current: APP_VERSION };
-  } catch (e) { return { ok: false, error: String(e.message || e), current: APP_VERSION }; }
-}
-ipcMain.handle('update:check', () => checkUpdate(true));
-ipcMain.handle('update:get', () => (update ? { ...update, skipped: settings.skipVersion === update.version } : null));
-ipcMain.handle('update:download', () => { if (update) shell.openExternal(update.download); });
-ipcMain.handle('update:page', () => shell.openExternal(update ? update.page : `https://github.com/${REPO}/releases/latest`));
-ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
-app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInterval(() => checkUpdate(false), 6 * 3600e3); });
-
-ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
+ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, modTag: MOD_TAG, defaultHotkeys: DEFAULTS.hotkeys }));
 ipcMain.handle('settings:set', (_e, patch) => {
   settings = { ...settings, ...patch };
   saveSettings();
@@ -565,7 +542,7 @@ else {
     protocol.handle('p4data', serveData);
     pruneIconCache();
     settings = loadSettings();
-    priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
+    priceCheck = require('./pricecheck.js')({ app, modTag: MOD_TAG, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
       toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
     createWindow();
     buildTray();

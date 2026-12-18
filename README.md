@@ -1,4 +1,6 @@
-# P4wny PoE2 Companion
+# P4wny PoE2 Companion [Ben Modified]
+
+> **Modified fork** of [P4wnyhof/p4wny-poe2-companion](https://github.com/P4wnyhof/p4wny-poe2-companion). The update check is removed: this build never contacts GitHub for new releases and never offers to replace itself. The download links below point at the original project, not this fork.
 
 A lightweight Path of Exile 2 overlay with a campaign route map for all six acts, a vendor and relic regex builder, a price checker (Ctrl+D), poe.ninja prices and a speedrun timer.
 
@@ -18,7 +20,7 @@ https://github.com/user-attachments/assets/e16b5ab6-d5bf-4e17-8912-371ebe55c24b
 
 Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\P4wny PoE2 Companion`.
 
-**Updating:** the companion tells you when a new version is out (gold ⬆ button at the top). Download the new zip, extract it, and delete the old folder. Your settings, personal bests and hotkeys carry over.
+**Updating:** this modified build has no update check. To update, replace the folder by hand. Your settings, personal bests and hotkeys carry over.
 
 ## Regex builder
 **Vendor** and **Relics**: click a preset or pick what you want, press Copy, then paste into the game's search with Ctrl+F. Swords (new in 1.0) are under Vendor → Weapon / base types.

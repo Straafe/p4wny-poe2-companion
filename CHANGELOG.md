@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 [Ben Modified]
+- Modified fork. The update check is removed: no GitHub release lookup at start or every 6 hours, no ⬆ button, no "Check for updates" under ⚙.
+- "[Ben Modified]" is shown in the overlay header, window titles, the tray tooltip and next to the version under ⚙.
+
 ## 0.13.0
 - **Campaign: Acts V and VI (PoE2 1.0)** with every zone in order, area levels, required and optional bosses, and all permanent rewards: Act V gives 4 Weapon Set Passive Skill Points (Thrax and Armando), +40 Spirit (Gemcrust Skull, Blighted Crypt) and 5% maximum Life (Mysterious Vial); Act VI gives 4 more (Oriana and Doryani in the Ziggurat Refuge). Includes the Eternal Pantheon statue-puzzle solution and side-area tips.
 - The Interludes are gone (1.0 removed them).
